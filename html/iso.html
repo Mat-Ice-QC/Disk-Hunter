@@ -23,10 +23,10 @@
                     <h3>Download OS Image</h3>
                     <p>Fetch OS images directly from the web.</p>
                     <div class="form-box">
-                        <label class="form-label">Image URL</label>
+                        <label class="form-label" for="iso-url">Image URL</label>
                         <input type="text" id="iso-url" class="form-input-text" placeholder="https://releases.ubuntu.com/.../ubuntu-24.04.iso">
                         
-                        <label class="form-label">Save As Filename</label>
+                        <label class="form-label" for="iso-filename">Save As Filename</label>
                         <input type="text" id="iso-filename" class="form-input-text" placeholder="ubuntu-24.04.iso">
                         
                         <button id="btn-download-iso" class="btn-action">Start Download</button>
@@ -38,12 +38,12 @@
                     <h3>Write Image to USB / Disk</h3>
                     <p>Securely flash images to connected drives.</p>
                     <div class="form-box">
-                        <label class="form-label">Select Image</label>
+                        <label class="form-label" for="select-iso">Select Image</label>
                         <select id="select-iso" class="form-select">
                             <option value="">Loading...</option>
                         </select>
                         
-                        <label class="form-label" style="color: var(--accent-red);">Select Target Disk (WARNING: ALL DATA WILL BE ERASED)</label>
+                        <label class="form-label" style="color: var(--accent-red);" for="select-disk">Select Target Disk (WARNING: ALL DATA WILL BE ERASED)</label>
                         <select id="select-disk" class="form-select">
                             <option value="">Loading...</option>
                         </select>

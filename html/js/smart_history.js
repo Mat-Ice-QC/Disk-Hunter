@@ -10,6 +10,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnExport) {
         btnExport.addEventListener('click', exportToCSV);
     }
+
+    // In-row "View Self-Test Log" buttons are rendered inside clickable
+    // history rows; handle them with one delegated listener (the row
+    // delegation in history-common.js ignores [data-action] clicks).
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="view-selftest-log"]');
+        if (btn) viewSelfTestLog(btn.dataset.drive);
+    });
 });
 
 async function fetchHistory() {
@@ -48,7 +56,7 @@ function renderHistory(history) {
             title: 'S.M.A.R.T. Test Logs',
             details: details,
             logUrl: entry.container_name ? () => `/api/smart/logs/${encodeURIComponent(entry.container_name)}` : null,
-            extraHtml: entry.drive ? `<button class="btn-action btn-sm" style="margin-top:8px;" onclick="event.stopPropagation(); viewSelfTestLog('${entry.drive.replace('/dev/', '')}')">View Self-Test Log</button>` : ''
+            extraHtml: entry.drive ? `<button class="btn-action btn-sm" style="margin-top:8px;" data-action="view-selftest-log" data-drive="${HistoryCommon.escapeHtml(entry.drive.replace('/dev/', ''))}">View Self-Test Log</button>` : ''
         };
 
         const tr = document.createElement('tr');
@@ -98,13 +106,28 @@ async function viewSelfTestLog(diskName) {
         const modal = document.createElement('div');
         modal.className = 'modal-overlay active';
         modal.id = 'selftest-log-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
         modal.innerHTML = `
             <div class="modal-box" style="max-width: 900px;">
-                <div class="modal-header">Self-Test Log: /dev/${HistoryCommon.escapeHtml(diskName)} <span class="close-btn" onclick="document.getElementById('selftest-log-modal').remove()">&times;</span></div>
+                <div class="modal-header">Self-Test Log: /dev/${HistoryCommon.escapeHtml(diskName)} <span class="close-btn" data-close="selftest-log-modal">&times;</span></div>
                 <div class="modal-content">${html}</div>
-                <div class="modal-actions"><button class="btn-modal-cancel" onclick="document.getElementById('selftest-log-modal').remove()">Close</button></div>
+                <div class="modal-actions"><button class="btn-modal-cancel" data-close="selftest-log-modal">Close</button></div>
             </div>
         `;
+        modal.addEventListener('click', (e) => {
+            const closeEl = e.target.closest('[data-close="selftest-log-modal"]');
+            if (closeEl) modal.remove();
+        });
+        // Escape closes (and removes) this modal; remove the listener with
+        // the element so repeated opens never stack handlers.
+        const onKey = (e) => {
+            if (e.key === 'Escape') {
+                modal.remove();
+                document.removeEventListener('keydown', onKey);
+            }
+        };
+        document.addEventListener('keydown', onKey);
         document.body.appendChild(modal);
     } catch (e) {
         customAlert('Network error loading self-test log.');

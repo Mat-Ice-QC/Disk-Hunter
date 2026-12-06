@@ -13,6 +13,17 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* Empty state for the live documentation search */
+.docs-search-empty {
+    margin-top: 15px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+
 .docs-layout {
     display: flex;
     gap: 30px;
@@ -185,9 +196,13 @@
 }
 
 .accordion-panel.active {
-    max-height: 200px;
+    /* 200px clipped long guides (Netplan examples, wipe procedure steps);
+       1000px covers every current doc with the transition intact, and the
+       scroll fallback guards anything longer that may be added later. */
+    max-height: 1000px;
     padding: 15px 20px;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
+    overflow-y: auto;
 }
 
 .accordion-panel p {

@@ -4,14 +4,43 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchDrives();
 
     // Delegated drive-card clicks: one listener for the whole grid instead
-    // of one onclick per card on every fetchDrives() re-render.
+    // of one onclick per card on every fetchDrives() re-render. Card clicks
+    // no longer open the partition modal: batch selection (checkboxes) and
+    // editing (per-card "Edit Partitions" button) are separate interactions.
     const selector = document.getElementById('drive-selector');
     if (selector) {
         selector.addEventListener('click', (e) => {
             if (e.target.tagName === 'INPUT') return; // checkbox clicks only toggle the box
-            const card = e.target.closest('.drive-card');
+            const editBtn = e.target.closest('[data-action="edit-partitions"]');
+            if (!editBtn) return;
+            const card = editBtn.closest('.drive-card');
             if (!card || !card.dataset.drive || card.classList.contains('busy-card')) return;
             selectDrive(card.dataset.drive, card);
+        });
+    }
+
+    // Static modal controls: direct listeners (no inline onclick attributes).
+    const batchWipeBtn = document.getElementById('btn-batch-wipe');
+    if (batchWipeBtn) batchWipeBtn.addEventListener('click', batchWipeSelected);
+
+    const modalClose = document.getElementById('partition-modal-close');
+    if (modalClose) modalClose.addEventListener('click', closeModal);
+
+    document.querySelectorAll('.action-bar .btn-action[data-form]').forEach(btn => {
+        btn.addEventListener('click', () => showForm(btn.dataset.form));
+    });
+    document.querySelectorAll('.action-form button[data-op]').forEach(btn => {
+        btn.addEventListener('click', () => submitAction(btn.dataset.op));
+    });
+
+    // Partition table rows: delegated selection (rows are re-rendered by
+    // loadPartitions(); the tbody listener survives innerHTML rewrites).
+    const partitionBody = document.getElementById('partition-body');
+    if (partitionBody) {
+        partitionBody.addEventListener('click', (e) => {
+            const row = e.target.closest('tr[data-num]');
+            if (!row) return;
+            selectPartitionBlock(parseInt(row.dataset.num, 10));
         });
     }
 
@@ -88,7 +117,7 @@ async function fetchDrives() {
                 const busyMsg = disk.busy ? '<div style="font-size:12px;color:var(--accent-amber);margin-top:4px;">Active in another operation.</div>' : '';
 
                 const cardHtml = `
-                    <input type="checkbox" class="drive-checkbox" data-drive="${disk.path}" ${disk.busy ? 'disabled' : ''} style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;">
+                    <input type="checkbox" class="drive-checkbox" aria-label="${fullName || disk.name}" data-drive="${disk.path}" ${disk.busy ? 'disabled' : ''} style="width:18px;height:18px;accent-color:var(--primary);cursor:pointer;flex-shrink:0;">
                     <img class="drive-card-img" src="${imageUrl}" onerror="this.onerror=null; this.src='${fallbackSVG}';" alt="Drive Image" decoding="async">
                     <div class="drive-card-body">
                         <div class="drive-card-title">${fullName || disk.name}${busyBadge}</div>
@@ -107,6 +136,9 @@ async function fetchDrives() {
                                 <div class="drive-card-bar-fill" style="width:${usedPct}%"></div>
                             </div>
                         </div>
+                        <div class="drive-card-actions">
+                            <button class="btn-action btn-sm" data-action="edit-partitions" ${disk.busy ? 'disabled' : ''}>${window.translate('edit_partitions', 'Edit Partitions')}</button>
+                        </div>
                     </div>
                 `;
                 const cardKey = String(disk.path);
@@ -121,8 +153,6 @@ async function fetchDrives() {
                 }
                 const wantedClass = disk.busy ? 'drive-card busy-card' : 'drive-card';
                 if (entry.el.className !== wantedClass) entry.el.className = wantedClass;
-                const wantedCursor = disk.busy ? 'not-allowed' : '';
-                if (entry.el.style.cursor !== wantedCursor) entry.el.style.cursor = wantedCursor;
                 if (entry.html !== cardHtml) {
                     entry.el.innerHTML = cardHtml;
                     entry.html = cardHtml;
@@ -272,12 +302,22 @@ async function loadPartitions() {
                     block.dataset.num = p.number;
                     block.style.width = `${pct}%`;
 
-                    const colors = {
-                        'ext4': '#3b82f6', 'ext3': '#2563eb',
-                        'ntfs': '#10b981', 'fat32': '#14b8a6', 'fat16': '#0d9488',
-                        'linux-swap(v1)': '#f59e0b', 'hfs+': '#8b5cf6'
+                    // Hue families match the dashboard partition bars
+                    // (index.css): ext* blue, ntfs/hfs+ purple, swap red,
+                    // fat* teal. Table cells use lighter variants so fs
+                    // names keep readable contrast on the dark panel.
+                    const blockColors = {
+                        'ext4': '#2563eb', 'ext3': '#1d4ed8',
+                        'ntfs': '#7c3aed', 'fat32': '#0d9488', 'fat16': '#0f766e',
+                        'linux-swap(v1)': '#dc2626', 'hfs+': '#6d28d9'
                     };
-                    const bgColor = colors[p.fs] || '#64748b';
+                    const textColors = {
+                        'ext4': '#60a5fa', 'ext3': '#60a5fa',
+                        'ntfs': '#a78bfa', 'fat32': '#2dd4bf', 'fat16': '#5eead4',
+                        'linux-swap(v1)': '#f87171', 'hfs+': '#c4b5fd'
+                    };
+                    const bgColor = blockColors[p.fs] || '#64748b';
+                    const fsTextColor = textColors[p.fs] || bgColor;
                     block.style.backgroundColor = bgColor;
 
                     const flagStr = p.flags ? ` [${p.flags}]` : '';
@@ -313,9 +353,9 @@ async function loadPartitions() {
                     currentOffset = endBytes;
 
                     tbody.innerHTML += `
-                        <tr data-num="${p.number}" onclick="selectPartitionBlock(${p.number})" style="cursor:pointer;">
+                        <tr data-num="${p.number}" style="cursor:pointer;">
                             <td><strong>${p.number}</strong></td>
-                            <td>${p.fs ? `<span style="color:${bgColor};font-weight:600;">${p.fs}</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
+                            <td>${p.fs ? `<span style="color:${fsTextColor};font-weight:600;">${p.fs}</span>` : '<span style="color:var(--text-muted);">—</span>'}</td>
                             <td>${p.name || '<span style="color:var(--text-muted);">—</span>'}</td>
                             <td style="font-size:12px;color:var(--text-muted);">${p.start}</td>
                             <td style="font-size:12px;color:var(--text-muted);">${p.end}</td>

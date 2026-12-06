@@ -22,13 +22,13 @@
                     <p>Select drives, choose a test type, and execute.</p>
                     
                     <div class="config-box">
-                        <label class="shred-label"><span>Test Type</span><span class="help-indicator" data-tooltip="<strong>S.M.A.R.T. Self-Test</strong><br>Select either a short self-test (approx. 2 mins) or an extended long self-test to perform a full read scan.">?</span></label>
+                        <label class="shred-label" for="test-type"><span>Test Type</span><span class="help-indicator" data-tooltip="<strong>S.M.A.R.T. Self-Test</strong><br>Select either a short self-test (approx. 2 mins) or an extended long self-test to perform a full read scan.">?</span></label>
                         <select id="test-type" class="shred-select">
                             <option value="short" selected>Short Test</option>
                             <option value="long">Extended Test</option>
                         </select>
 
-                        <button id="btn-initiate-tests" class="btn-shred">Start Tests</button>
+                        <button id="btn-initiate-tests" class="btn-smart">Start Tests</button>
                     </div>
                 </div>
 
@@ -49,9 +49,9 @@
         </div>
     </div>
 
-    <div id="smart-data-raw-modal" class="modal-overlay">
+    <div id="smart-data-raw-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="smart-data-raw-title">
         <div class="modal-box" style="max-width: 800px;">
-            <div class="modal-header">Raw S.M.A.R.T. Data</div>
+            <div class="modal-header" id="smart-data-raw-title">Raw S.M.A.R.T. Data</div>
             <div class="modal-content" style="padding: 20px;">
                 <pre id="smart-data-raw-output" style="white-space: pre-wrap; word-wrap: break-word;"></pre>
             </div>
@@ -61,9 +61,9 @@
         </div>
     </div>
 
-    <div id="smart-data-parsed-modal" class="modal-overlay">
+    <div id="smart-data-parsed-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="smart-data-parsed-title">
         <div class="modal-box" style="max-width: 1200px;">
-            <div class="modal-header">Parsed S.M.A.R.T. Data</div>
+            <div class="modal-header" id="smart-data-parsed-title">Parsed S.M.A.R.T. Data</div>
             <div class="modal-content" style="padding: 20px;">
                 <div id="smart-data-parsed-output"></div>
             </div>

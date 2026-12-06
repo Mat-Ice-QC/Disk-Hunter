@@ -257,6 +257,9 @@ window.HistoryCommon = (function () {
         if (rowDelegationInstalled) return;
         rowDelegationInstalled = true;
         document.addEventListener('click', (e) => {
+            // In-row controls (PDF link, module action buttons) handle
+            // themselves; never treat their clicks as "open row details".
+            if (e.target.closest && e.target.closest('[data-action], a.btn-pdf')) return;
             const row = e.target && e.target.closest ? e.target.closest('tr.log-row') : null;
             if (!row) return;
             const record = rowRecords.get(row);

@@ -32,7 +32,7 @@
                         <div id="wipe-method-list" class="wipe-method-list"></div>
 
                         <div id="verification-wrapper">
-                            <label class="shred-label"><span data-i18n="verification">Verification</span><span class="help-indicator" data-tooltip="<strong>Write Verification</strong><br>Determine whether to verify data blocks after wiping passes to confirm erasure.">?</span></label>
+                            <label class="shred-label" for="wipe-verify"><span data-i18n="verification">Verification</span><span class="help-indicator" data-tooltip="<strong>Write Verification</strong><br>Determine whether to verify data blocks after wiping passes to confirm erasure.">?</span></label>
                             <select id="wipe-verify" class="shred-select">
                                 <option value="off" data-i18n="verify_off">No Verification</option>
                                 <option value="last" data-i18n="verify_last" selected>Verify Last Pass Only</option>
@@ -60,9 +60,9 @@
             </div>
         </div>
 
-        <div id="shred-modal" class="modal-overlay">
+        <div id="shred-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="shred-modal-title">
             <div class="modal-box shred-confirm-modal">
-                <div class="modal-header" data-i18n="title_confirm_wipe">DANGER: Confirm Data Destruction</div>
+                <div class="modal-header" id="shred-modal-title" data-i18n="title_confirm_wipe">DANGER: Confirm Data Destruction</div>
                 <p style="padding: 10px 25px 0 25px;" data-i18n="confirm_wipe_desc">You are about to irreversibly destroy all data, partition tables, and file systems on the following drives:</p>
                 <div class="modal-view-toggle">
                     <span class="modal-drive-count" id="modal-drive-count"></span>

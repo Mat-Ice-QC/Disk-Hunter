@@ -59,7 +59,7 @@ async function fetchNetworkState() {
 function renderState(data) {
     setText('net-hostname', data.hostname || 'Unknown');
     const gw = data.default_gateway;
-    setText('net-gateway', gw ? (gw.gateway + ' via ' + gw.dev) : 'None set');
+    setText('net-summary-gateway', gw ? (gw.gateway + ' via ' + gw.dev) : 'None set');
     setText('net-dns', Array.isArray(data.dns) && data.dns.length ? data.dns.join(', ') : 'None set');
     renderInterfaces(data.interfaces || []);
     renderInterfaceSelect(data.interfaces || []);

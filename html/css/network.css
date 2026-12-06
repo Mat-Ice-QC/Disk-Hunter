@@ -16,7 +16,8 @@
 .network-warning-banner {
     background: rgba(239, 68, 68, 0.08);
     border: 1px solid rgba(239, 68, 68, 0.35);
-    color: var(--accent-red);
+    /* Red-400 text: 5.82:1 on this tinted background (Red-500 measured 4.40:1) */
+    color: #f87171;
     border-radius: 12px;
     padding: 12px 16px;
     font-size: 13px;
@@ -237,7 +238,8 @@
 }
 
 .network-mode-btn.active {
-    background: var(--primary);
+    /* --primary-hover (#2563eb): 5.17:1 with white text (--primary was 3.68:1) */
+    background: var(--primary-hover);
     color: white;
 }
 

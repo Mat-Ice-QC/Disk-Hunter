@@ -25,12 +25,12 @@
                 </div>
                 <div class="batch-panel-body">
                     <div class="batch-field">
-                        <select id="batch-label-type" class="shred-select">
+                        <select id="batch-label-type" class="shred-select" aria-label="Partition table type">
                             <option value="gpt" selected>GPT (Modern / UEFI)</option>
                             <option value="msdos">MSDOS (Legacy / MBR)</option>
                         </select>
                     </div>
-                    <button class="btn-partition danger" id="btn-batch-wipe" onclick="batchWipeSelected()">Wipe Selected Drives</button>
+                    <button class="btn-partition danger" id="btn-batch-wipe">Wipe Selected Drives</button>
                 </div>
                 <div id="batch-results" class="batch-results"></div>
             </div>
@@ -42,11 +42,11 @@
     </div>
 
     <!-- Partition Editor Modal -->
-    <div id="partition-modal" class="modal-overlay">
+    <div id="partition-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="current-drive-label">
         <div class="modal-box" style="width: 95%; max-width: 1200px;">
             <div class="modal-header">
                 <h3 id="current-drive-label">Partition Editor</h3>
-                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <span class="close-btn" id="partition-modal-close">&times;</span>
             </div>
             <div class="modal-content">
 
@@ -57,12 +57,12 @@
                 </div>
 
                 <div class="action-bar">
-                    <button class="btn-action" onclick="showForm('form-mklabel')" id="btn-mklabel" title="Create a new partition table (destroys all data)">New Partition Table</button>
-                    <button class="btn-action" onclick="showForm('form-mkpart')" id="btn-mkpart" disabled title="Select free space first">Create Partition</button>
-                    <button class="btn-action" onclick="showForm('form-format')" id="btn-format" disabled title="Select a partition first">Format</button>
-                    <button class="btn-action" onclick="showForm('form-rm')" id="btn-rm" disabled title="Select a partition first">Delete</button>
-                    <button class="btn-action" onclick="showForm('form-name')" id="btn-name" disabled title="Select a partition first">Name (GPT/Mac)</button>
-                    <button class="btn-action" onclick="showForm('form-set')" id="btn-set" disabled title="Select a partition first">Manage Flags</button>
+                    <button class="btn-action" data-form="form-mklabel" id="btn-mklabel" title="Create a new partition table (destroys all data)">New Partition Table</button>
+                    <button class="btn-action" data-form="form-mkpart" id="btn-mkpart" disabled title="Select free space first">Create Partition</button>
+                    <button class="btn-action" data-form="form-format" id="btn-format" disabled title="Select a partition first">Format</button>
+                    <button class="btn-action" data-form="form-rm" id="btn-rm" disabled title="Select a partition first">Delete</button>
+                    <button class="btn-action" data-form="form-name" id="btn-name" disabled title="Select a partition first">Name (GPT/Mac)</button>
+                    <button class="btn-action" data-form="form-set" id="btn-set" disabled title="Select a partition first">Manage Flags</button>
                     <span class="action-hint">Select a partition or free space to enable actions</span>
                 </div>
 
@@ -88,7 +88,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn-partition danger" onclick="submitAction('mklabel')">Apply</button>
+                    <button class="btn-partition danger" data-op="mklabel">Apply</button>
                 </div>
 
                 <!-- Form: mkpart -->
@@ -115,7 +115,7 @@
                     <input type="hidden" id="mkpart-start-bytes">
                     <input type="hidden" id="mkpart-max-bytes">
                     <input type="hidden" id="mkpart-is-end">
-                    <button class="btn-partition" onclick="submitAction('mkpart')">Add</button>
+                    <button class="btn-partition" data-op="mkpart">Add</button>
                 </div>
 
                 <!-- Form: format -->
@@ -133,7 +133,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn-partition" onclick="submitAction('format')">Format</button>
+                    <button class="btn-partition" data-op="format">Format</button>
                 </div>
 
                 <!-- Form: rm -->
@@ -142,7 +142,7 @@
                     <input type="hidden" id="rm-num">
                     <p>Are you sure you want to delete the selected partition?</p>
                     <button class="btn-partition danger"
-                        onclick="submitAction('rm')">Delete</button>
+                        data-op="rm">Delete</button>
                 </div>
 
                 <!-- Form: name -->
@@ -155,7 +155,7 @@
                             <input type="text" id="name-val" class="form-input-text" placeholder="Partition Name">
                         </div>
                     </div>
-                    <button class="btn-partition" onclick="submitAction('name')">Apply</button>
+                    <button class="btn-partition" data-op="name">Apply</button>
                 </div>
 
                 <!-- Form: set -->
@@ -184,7 +184,7 @@
                             </select>
                         </div>
                     </div>
-                    <button class="btn-partition" onclick="submitAction('set')">Apply</button>
+                    <button class="btn-partition" data-op="set">Apply</button>
                 </div>
 
                 <div id="action-status" class="status-msg mt-10"></div>

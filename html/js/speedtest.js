@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 return;
             }
+            if (e.target.closest('.custom-select-wrapper')) return; // custom dropdown handles itself
             if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
             const card = e.target.closest('.drive-card');
             if (!card) return;
@@ -220,7 +221,7 @@ function rebuildUI(disks, runningTests) {
 
         if (activeTest) {
             kind = 'active';
-            wantedClass = 'drive-card wiping-card';
+            wantedClass = 'drive-card testing-card';
             cardHtml = `
                 <div class="drive-header" style="justify-content: space-between; width: 100%;">
                     <div style="display: flex; gap: 20px; align-items: center;">
@@ -228,14 +229,14 @@ function rebuildUI(disks, runningTests) {
                             <img src="${imageUrl}" onerror="this.onerror=null; this.src='${fallbackSVG}';" alt="Drive Image" decoding="async">
                         </div>
                         <div class="drive-info">
-                            <h3 style="font-size: 18px; color: var(--accent-blue); margin-bottom: 5px;">${fullName} <span class="badge" style="background: var(--accent-blue); color: white; margin-left: 10px;">${activeTest.test_type} Test Running</span></h3>
+                            <h3 style="font-size: 18px; color: var(--primary); margin-bottom: 5px;">${fullName} <span class="badge" style="background: var(--primary); color: white; margin-left: 10px;">${activeTest.test_type} Test Running</span></h3>
                             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
                                 <strong>Target:</strong> /dev/${activeTest.drive} | <strong>S/N:</strong> ${serial}
                             </p>
                             <div id="progress-${activeTest.drive}" style="font-family: monospace; font-size: 14px; color: var(--accent-green); margin-top: 8px;">
                                 Status: ${activeTest.progress}
                             </div>
-                            <div id="log-${activeTest.drive}" class="log-output" style="margin-top: 8px; font-size: 12px; color: #ccc;">${activeTest.log}</div>
+                            <div id="log-${activeTest.drive}" class="log-box" style="margin-top: 8px; font-size: 12px; color: #ccc;">${activeTest.log}</div>
                         </div>
                     </div>
                     <div style="padding-left: 15px;">

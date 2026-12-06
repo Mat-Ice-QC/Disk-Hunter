@@ -18,7 +18,7 @@
             <h2 class="title-main">Data Management</h2>
             
             <div class="card settings-card">
-                <div class="card-header-flex" onclick="toggleCard(this)">
+                <div class="card-header-flex">
                     <h3>Root Disk Usage</h3>
                     <span class="minimize-icon">&#9660;</span>
                 </div>
@@ -32,9 +32,9 @@
 
             <div class="settings-grid">
                 <div class="card settings-card card-warning">
-                    <div class="card-header-flex" onclick="toggleCard(this)">
+                    <div class="card-header-flex">
                         <h3>Clear Audit Logs</h3>
-                        <span class="minimize-icon">▼</span>
+                        <span class="minimize-icon">&#9660;</span>
                     </div>
                     <div class="card-content">
                         <p>Clear audit logs and data from the system.</p>
@@ -51,15 +51,15 @@
                 </div>
 
                 <div class="card settings-card">
-                    <div class="card-header-flex" onclick="toggleCard(this)">
+                    <div class="card-header-flex">
                         <h3>File Browser</h3>
-                        <span class="minimize-icon">▼</span>
+                        <span class="minimize-icon">&#9660;</span>
                     </div>
                     <div class="card-content">
                         <p>Browse, download, or delete raw files stored in the data folder.</p>
                         <div class="path-navigation">
                             <strong>Current Path: </strong> <span id="current-path">/</span>
-                            <button id="btn-up-dir" class="btn-action btn-primary-inline ml-auto">Go Up</button>
+                            <button id="btn-up-dir" class="btn-action btn-sm ml-auto">Go Up</button>
                         </div>
                         <div class="file-browser-container">
                             <table class="file-browser-table">
@@ -86,19 +86,5 @@
 
     <script src="js/common.js"></script>
     <script src="js/data-management.js"></script>
-    <script>
-        // Global card toggle helper inherited from settings style
-        window.toggleCard = function(headerElem) {
-            const icon = headerElem.querySelector('.minimize-icon');
-            const content = headerElem.nextElementSibling;
-            if (content.classList.contains('minimized')) {
-                content.classList.remove('minimized');
-                icon.classList.remove('minimized');
-            } else {
-                content.classList.add('minimized');
-                icon.classList.add('minimized');
-            }
-        };
-    </script>
 </body>
 </html>
