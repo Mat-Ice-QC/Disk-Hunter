@@ -74,7 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Wait for locales/sidebar callbacks the same way other pages do; the
     // notification data lives in localStorage so no extra fetch is needed.
     renderNotifications();
-    reconcileReadState();
+    // Give the freshly-rendered unread entries a moment on screen before
+    // the page marks them read (same delay as the live-event path below),
+    // so opening the page does not instantly wipe the unread markers.
+    setTimeout(reconcileReadState, 2500);
 
     const markBtn = document.getElementById('btn-notifications-mark-read');
     if (markBtn) {

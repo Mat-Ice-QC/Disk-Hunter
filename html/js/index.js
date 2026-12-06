@@ -755,15 +755,21 @@ window.openImageLightbox = function(url, title) {
         modal = document.createElement('div');
         modal.id = 'image-lightbox';
         modal.className = 'lightbox-overlay';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'Drive image preview');
         modal.innerHTML = `
             <div class="lightbox-content">
-                <button class="lightbox-close" onclick="document.getElementById('image-lightbox').classList.remove('active')">&times;</button>
+                <button class="lightbox-close" type="button" aria-label="Close image preview">&times;</button>
                 <img class="lightbox-img" alt="Drive Image">
                 <div class="lightbox-title"></div>
             </div>
         `;
         modal.addEventListener('click', (e) => {
             if (e.target === modal) modal.classList.remove('active');
+        });
+        modal.querySelector('.lightbox-close').addEventListener('click', () => {
+            modal.classList.remove('active');
         });
         document.body.appendChild(modal);
     }

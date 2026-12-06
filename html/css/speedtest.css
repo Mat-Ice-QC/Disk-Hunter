@@ -9,3 +9,15 @@
 /* --- Drive Card Modifiers --- */
 .drive-card.read-only { opacity: 0.7; pointer-events: none; filter: grayscale(50%); }
 .drive-card.read-only .drive-info h3::after { content: " (Read-Only)"; color: var(--accent-red); font-size: 12px; margin-left: 10px; background: rgba(239, 68, 68, 0.1); padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+/* --- Create Partition Modal Warning --- */
+/* Red-400 keeps 5.82:1 contrast on the dark panel (Red-500 measured 4.40:1). */
+.create-partition-warning {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+}

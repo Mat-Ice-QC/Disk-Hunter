@@ -51,14 +51,28 @@ async function loadIsos() {
     }
 }
 
+function formatBytes(bytes, decimals = 1) {
+    if (!+bytes) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(decimals))} ${sizes[i]}`;
+}
+
 async function loadDisks() {
     try {
+        // Never offer the OS root drive (while Protect Root Drive is on) or
+        // drives already running another operation as write targets.
+        const protectRoot = localStorage.getItem('disk_hunter_protect_root') !== 'false';
         const data = await window.diskService.getDisks();
-        const disks = data.disks || [];
+        const disks = (data.disks || []).filter(disk =>
+            !(protectRoot && disk.is_root) && !disk.busy
+        );
         const select = document.getElementById('select-disk');
         select.innerHTML = '<option value="">Select a Disk...</option>';
         disks.forEach(disk => {
-            select.innerHTML += `<option value="${disk.name}">${disk.name} - ${disk.model} (${disk.size})</option>`;
+            const serial = disk.serial ? disk.serial.trim() : 'N/A';
+            select.innerHTML += `<option value="${disk.name}">${disk.path} - ${disk.model || 'Unknown'} - ${formatBytes(disk.size)} - S/N: ${serial}</option>`;
         });
     } catch (e) {
         console.error("Failed to load Disks", e);
@@ -174,6 +188,15 @@ function updateDownloadStatus(tasks) {
         const container = document.getElementById('download-status-container');
         const entries = Object.entries(tasks);
 
+        // Refresh the ISO list exactly once per task that transitions into
+        // the completed state (previously a Math.random() < 0.2 gate hid
+        // finished downloads 80% of the time).
+        const hasNewCompleted = entries.some(([taskId, task]) =>
+            task.status === 'completed' &&
+            lastDownloadStates[taskId] &&
+            lastDownloadStates[taskId].status !== 'completed'
+        );
+
         // Progress-only updates: update bar in place to avoid innerHTML churn.
         let progressOnly = entries.length === Object.keys(lastDownloadStates).length;
         if (progressOnly) {
@@ -206,7 +229,7 @@ function updateDownloadStatus(tasks) {
                 };
             }
             const hasCompleted = entries.some(([, t]) => t.status === 'completed');
-            if (hasCompleted && Math.random() < 0.2) {
+            if (hasNewCompleted && hasCompleted) {
                 loadIsos();
             }
             return;
@@ -240,9 +263,9 @@ function updateDownloadStatus(tasks) {
             };
         }
 
-        // Refresh ISO list if any completed
+        // Refresh ISO list when a download has just completed
         const hasCompleted = entries.some(([, t]) => t.status === 'completed');
-        if(hasCompleted && Math.random() < 0.2) { // just randomly refresh so we don't spam
+        if (hasNewCompleted && hasCompleted) {
             loadIsos();
         }
     } catch (e) {

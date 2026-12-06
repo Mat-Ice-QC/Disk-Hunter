@@ -22,14 +22,14 @@
                     <p>Benchmark read/write sequential speeds to verify drive performance.</p>
                     
                     <div class="config-box">
-                        <label class="shred-label"><span>Test Type</span><span class="help-indicator" data-tooltip="<strong>Test Operation</strong><br>Select Read Only, Write Only, or Read & Write speedtest sequence. Note that Write actions create a temporary file inside the partition.">?</span></label>
+                        <label class="shred-label" for="speedtest-type"><span>Test Type</span><span class="help-indicator" data-tooltip="<strong>Test Operation</strong><br>Select Read Only, Write Only, or Read &amp; Write speedtest sequence. Note that Write actions create a temporary file inside the partition.">?</span></label>
                         <select id="speedtest-type" class="shred-select">
                             <option value="read" selected>Read Only</option>
                             <option value="write">Write Only</option>
                             <option value="rw">Read & Write</option>
                         </select>
 
-                        <label class="shred-label" style="margin-top: 15px;"><span>Test Size</span><span class="help-indicator" data-tooltip="<strong>Test Block Volume</strong><br>Select the file size volume to write/read. Larger files take longer but offer more accurate sustain rates.">?</span></label>
+                        <label class="shred-label" style="margin-top: 15px;" for="speedtest-size"><span>Test Size</span><span class="help-indicator" data-tooltip="<strong>Test Block Volume</strong><br>Select the file size volume to write/read. Larger files take longer but offer more accurate sustain rates.">?</span></label>
                         <select id="speedtest-size" class="shred-select">
                             <option value="1G" selected>1 GB</option>
                             <option value="10G">10 GB</option>
@@ -37,7 +37,7 @@
                             <option value="all">All (1G, 10G, 100G)</option>
                         </select>
 
-                        <button id="btn-start-speedtest" class="btn-shred" style="margin-top: 15px; margin-bottom: 10px;">Start Tests</button>
+                        <button id="btn-start-speedtest" class="btn-smart" style="margin-top: 15px; margin-bottom: 10px;">Start Tests</button>
                         <a href="speedtest_history.html" class="btn-action btn-smart" style="display: block; text-align: center; text-decoration: none;">View History</a>
                     </div>
                 </div>
@@ -63,12 +63,13 @@
     </div>
 
     <!-- Modal for Partition Creation -->
-    <div id="create-partition-modal" class="modal-overlay">
+    <div id="create-partition-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-partition-title">
         <div class="modal-box">
-            <div class="modal-header">Create Partition for Testing</div>
+            <div class="modal-header" id="create-partition-title">Create Partition for Testing</div>
             <div class="modal-content" style="padding: 20px;">
                 <p id="create-partition-msg">The selected drive has no partitions. You need to create one to run the speed test.</p>
-                <label style="display: block; margin-top: 10px; margin-bottom: 5px; color: var(--text-light);">Partition Size (e.g. 10GB, 500MB, 100%):</label>
+                <p id="create-partition-warning" class="create-partition-warning" data-i18n="speedtest_partition_warning">WARNING: Creating a test partition first destroys the existing partition table and ALL data on this drive (mklabel GPT). This cannot be undone.</p>
+                <label style="display: block; margin-top: 10px; margin-bottom: 5px; color: var(--text-light);" for="partition-size-input">Partition Size (e.g. 10GB, 500MB, 100%):</label>
                 <input type="text" id="partition-size-input" value="100%" class="form-input" style="width: 100%;">
             </div>
             <div class="modal-actions">
@@ -78,31 +79,8 @@
         </div>
     </div>
 
-    <!-- Custom Alert/Confirm Modals -->
-    <div id="custom-alert-modal" class="modal-overlay">
-        <div class="modal-box" style="max-width: 400px;">
-            <div class="modal-header" id="custom-alert-title">Alert</div>
-            <div class="modal-content" style="padding: 20px; text-align: center;">
-                <p id="custom-alert-msg" style="margin-bottom: 0;"></p>
-            </div>
-            <div class="modal-actions" style="justify-content: center;">
-                <button id="btn-custom-alert-ok" class="btn-action btn-smart">OK</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="custom-confirm-modal" class="modal-overlay">
-        <div class="modal-box" style="max-width: 450px;">
-            <div class="modal-header" id="custom-confirm-title">Confirm Action</div>
-            <div class="modal-content" style="padding: 20px; text-align: center;">
-                <p id="custom-confirm-msg" style="margin-bottom: 0;"></p>
-            </div>
-            <div class="modal-actions" style="justify-content: center;">
-                <button id="btn-custom-confirm-yes" class="btn-action red">Yes</button>
-                <button id="btn-custom-confirm-no" class="btn-modal-cancel">Cancel</button>
-            </div>
-        </div>
-    </div>
+    <!-- The shared custom confirm/alert dialog is injected by
+         initGlobalConfirm() in js/common.js; no per-page markup needed. -->
 
     <script src="js/common.js"></script>
     <script src="js/speedtest.js"></script>

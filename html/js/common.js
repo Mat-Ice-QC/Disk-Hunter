@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateNotifBadge();
             initGlobalTooltips();
             initGlobalConfirm();
+            initModalEscape();
             initLayoutToggle();
             initPotatoToggle();
             
@@ -684,6 +685,9 @@ function initGlobalConfirm() {
         confirmModal = document.createElement('div');
         confirmModal.id = 'custom-confirm-modal';
         confirmModal.className = 'modal-overlay';
+        confirmModal.setAttribute('role', 'dialog');
+        confirmModal.setAttribute('aria-modal', 'true');
+        confirmModal.setAttribute('aria-labelledby', 'custom-confirm-title');
         confirmModal.innerHTML = `
             <div class="modal-box" style="max-width: 400px; margin: auto;">
                 <div class="modal-header" id="custom-confirm-title" style="border-bottom:none; justify-content:center; padding-bottom: 10px; color: var(--accent-red);">Confirm Action</div>
@@ -696,6 +700,25 @@ function initGlobalConfirm() {
         `;
         document.body.appendChild(confirmModal);
     }
+}
+
+// --- Global Escape dismissal for every modal/lightbox overlay ---
+// One document-level listener instead of per-modal keydown handlers. The
+// last open overlay in DOM order is the topmost; closing it emulates the
+// Cancel button for the shared confirm dialog (its "active" class is the
+// only open state). The dh-modal-escape event lets a page run its own
+// close logic first (metadata reset, element removal).
+function initModalEscape() {
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const openOverlays = document.querySelectorAll(
+            '.modal-overlay.active, .settings-modal-overlay.active, .lightbox-overlay.active'
+        );
+        if (!openOverlays.length) return;
+        const top = openOverlays[openOverlays.length - 1];
+        top.dispatchEvent(new CustomEvent('dh-modal-escape'));
+        top.classList.remove('active');
+    });
 }
 
 window.customConfirm = function(msg, onConfirm, title = "Confirm Action") {
@@ -753,31 +776,73 @@ window.customAlert = function(msg, title = "Alert") {
 // --- Custom JS Dropdown Component ---
 // This class replaces native browser <select> elements with a custom-styled DOM structure
 // to achieve a cohesive, glassmorphism aesthetic across the entire application.
+// The trigger is keyboard-operable (Enter/Space open, ArrowUp/ArrowDown move,
+// Escape closes) and carries combobox ARIA state for assistive technology.
+let customSelectCounter = 0;
+
 class CustomSelect {
     constructor(originalSelect) {
         this.originalSelect = originalSelect;
         this.wrapper = document.createElement('div');
         this.wrapper.className = 'custom-select-wrapper';
-        
+
         this.trigger = document.createElement('div');
         this.trigger.className = 'custom-select-trigger';
-        
+        this.trigger.tabIndex = 0;
+        this.trigger.setAttribute('role', 'combobox');
+        this.trigger.setAttribute('aria-haspopup', 'listbox');
+        this.trigger.setAttribute('aria-expanded', 'false');
+
         this.optionsContainer = document.createElement('div');
         this.optionsContainer.className = 'custom-select-options';
-        
+        this.optionsContainer.id = 'custom-select-options-' + (++customSelectCounter);
+        this.optionsContainer.setAttribute('role', 'listbox');
+        this.trigger.setAttribute('aria-controls', this.optionsContainer.id);
+
         // Insert wrapper before original select, then move original select inside
         this.originalSelect.parentNode.insertBefore(this.wrapper, this.originalSelect);
         this.wrapper.appendChild(this.originalSelect);
         this.wrapper.appendChild(this.trigger);
         this.wrapper.appendChild(this.optionsContainer);
-        
+
         this.renderOptions();
-        
+        this.updateAriaSelected();
+
         this.trigger.addEventListener('click', (e) => {
             e.stopPropagation();
             this.toggle();
         });
-        
+
+        this.trigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (this.wrapper.classList.contains('open')) {
+                    // Commit and close: the value is already selected live
+                    // (moveSelection / option click), so Enter/Space just
+                    // dismiss the open list.
+                    this.close();
+                } else {
+                    this.open();
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!this.wrapper.classList.contains('open')) {
+                    this.open();
+                } else {
+                    this.moveSelection(1);
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (this.wrapper.classList.contains('open')) this.moveSelection(-1);
+            } else if (e.key === 'Escape') {
+                if (this.wrapper.classList.contains('open')) {
+                    e.stopPropagation();
+                    this.close();
+                    this.trigger.focus();
+                }
+            }
+        });
+
         // Close on outside click
         document.addEventListener('click', (e) => {
             if (!this.wrapper.contains(e.target)) {
@@ -795,23 +860,29 @@ class CustomSelect {
     renderOptions() {
         this.optionsContainer.innerHTML = '';
         const options = Array.from(this.originalSelect.options);
-        
+
         if (options.length === 0) {
             this.trigger.innerHTML = `<span>No options</span><div class="custom-select-arrow"></div>`;
             return;
         }
 
-        options.forEach(option => {
+        options.forEach((option, index) => {
             const optDiv = document.createElement('div');
             optDiv.className = 'custom-select-option';
+            optDiv.setAttribute('role', 'option');
+            optDiv.id = this.optionsContainer.id + '-opt-' + index;
             if (option.selected) optDiv.classList.add('selected');
             optDiv.innerText = option.innerText;
-            
+
             optDiv.addEventListener('click', (e) => {
                 e.stopPropagation();
                 this.originalSelect.value = option.value;
-                this.originalSelect.dispatchEvent(new Event('change'));
+                // Bubbling change event: page-level delegated listeners
+                // (speedtest partition-select) must see dropdown selections,
+                // matching native select behavior.
+                this.originalSelect.dispatchEvent(new Event('change', { bubbles: true }));
                 this.close();
+                this.trigger.focus();
             });
             this.optionsContainer.appendChild(optDiv);
         });
@@ -823,28 +894,65 @@ class CustomSelect {
         const selectedOption = this.originalSelect.options[this.originalSelect.selectedIndex];
         const text = selectedOption ? selectedOption.innerText : 'Select...';
         this.trigger.innerHTML = `<span>${text}</span><div class="custom-select-arrow"></div>`;
-        
+
         // Update selected class in custom options
         const customOptions = this.optionsContainer.querySelectorAll('.custom-select-option');
         customOptions.forEach((opt, index) => {
             if (index === this.originalSelect.selectedIndex) {
                 opt.classList.add('selected');
+                opt.setAttribute('aria-selected', 'true');
             } else {
                 opt.classList.remove('selected');
+                opt.setAttribute('aria-selected', 'false');
             }
         });
+        this.updateAriaSelected();
+    }
+
+    updateAriaSelected() {
+        const idx = this.originalSelect.selectedIndex;
+        if (idx >= 0) {
+            this.trigger.setAttribute('aria-activedescendant', this.optionsContainer.id + '-opt-' + idx);
+        } else {
+            this.trigger.removeAttribute('aria-activedescendant');
+        }
+    }
+
+    moveSelection(delta) {
+        const options = Array.from(this.originalSelect.options);
+        if (!options.length) return;
+        let idx = this.originalSelect.selectedIndex + delta;
+        idx = Math.max(0, Math.min(options.length - 1, idx));
+        this.originalSelect.selectedIndex = idx;
+        this.originalSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        this.updateAriaSelected();
     }
 
     toggle() {
-        // Close all other open custom selects
+        if (this.wrapper.classList.contains('open')) {
+            this.close();
+        } else {
+            this.open();
+        }
+    }
+
+    open() {
+        // Close all other open custom selects, keeping their ARIA state
+        // in sync (a bare class removal would leave aria-expanded="true").
         document.querySelectorAll('.custom-select-wrapper.open').forEach(wrapper => {
-            if (wrapper !== this.wrapper) wrapper.classList.remove('open');
+            if (wrapper !== this.wrapper) {
+                wrapper.classList.remove('open');
+                const otherTrigger = wrapper.querySelector('.custom-select-trigger');
+                if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
+            }
         });
-        this.wrapper.classList.toggle('open');
+        this.wrapper.classList.add('open');
+        this.trigger.setAttribute('aria-expanded', 'true');
     }
 
     close() {
         this.wrapper.classList.remove('open');
+        this.trigger.setAttribute('aria-expanded', 'false');
     }
 }
 
@@ -1183,7 +1291,7 @@ function initSelectionToolbar() {
             <button class="sel-btn sel-all" data-target="${id}">Select All</button>
             <button class="sel-btn sel-none" data-target="${id}">Deselect All</button>
             <div class="sel-filter-wrapper">
-                <input type="text" class="sel-filter" data-target="${id}" placeholder="Filter by model/serial/path (e.g. 860)..." />
+                <input type="text" class="sel-filter" data-target="${id}" aria-label="Filter drives by model, serial or path" placeholder="Filter by model/serial/path (e.g. 860)..." />
             </div>
             <span class="sel-count" id="count-${id}">0 selected</span>
         `;

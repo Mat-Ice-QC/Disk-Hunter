@@ -47,7 +47,7 @@ function renderHistory(history) {
         const details = ['Method: ' + (log.method ? log.method.toUpperCase() : 'UNKNOWN')];
 
         const reportLink = log.report_file 
-            ? `<a href="/api/reports/${encodeURIComponent(log.report_file)}" target="_blank" class="btn-pdf" onclick="event.stopPropagation()">View PDF</a>` 
+            ? `<a href="/api/reports/${encodeURIComponent(log.report_file)}" target="_blank" class="btn-pdf">View PDF</a>` 
             : '';
 
         const options = {

@@ -49,6 +49,9 @@ document.addEventListener('dh-language-changed', () => {
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-initiate-wipe').addEventListener('click', showConfirmationModal);
     document.getElementById('btn-cancel').addEventListener('click', hideModal);
+    // Escape closes through the global handler in common.js, which fires
+    // dh-modal-escape first so this page's cleanup (modalMeta reset) runs.
+    document.getElementById('shred-modal').addEventListener('dh-modal-escape', hideModal);
     document.getElementById('btn-confirm').addEventListener('click', executeWipe);
 
     document.getElementById('btn-view-detailed').addEventListener('click', () => switchModalView('detailed'));
@@ -411,7 +414,7 @@ function rebuildUI(disks, wipingJobs) {
                         </div>
                     </div>
                     <div style="padding-left: 15px;">
-                        <button data-action="stop-wipe" data-container="${activeJob.container}" style="background: transparent; color: var(--accent-red); border: 1px solid var(--accent-red); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s;" onmouseover="this.style.background='rgba(239, 68, 68, 0.1)'" onmouseout="this.style.background='transparent'">${window.translate('stop_wipe', 'Stop Wipe')}</button>
+                        <button data-action="stop-wipe" data-container="${activeJob.container}" class="btn-stop">${window.translate('stop_wipe', 'Stop Wipe')}</button>
                     </div>
                 </div>
             `;

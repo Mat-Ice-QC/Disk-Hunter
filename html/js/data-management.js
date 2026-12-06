@@ -1,4 +1,20 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // --- Collapsible card headers (delegated: one listener, no inline onclick) ---
+    document.addEventListener('click', (e) => {
+        const header = e.target.closest('.card-header-flex');
+        if (!header) return;
+        const icon = header.querySelector('.minimize-icon');
+        const content = header.nextElementSibling;
+        if (!icon || !content) return;
+        if (content.classList.contains('minimized')) {
+            content.classList.remove('minimized');
+            icon.classList.remove('minimized');
+        } else {
+            content.classList.add('minimized');
+            icon.classList.add('minimized');
+        }
+    });
+
     // --- Clear Logs Logic ---
     const clearActions = [
         { id: 'btn-clear-shred-logs', endpoint: '/api/history/clear', msg: "Are you sure you want to clear all shredding logs? This action cannot be undone." },
@@ -119,7 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <td>${file.is_dir ? 'Directory' : 'File'}</td>
                     <td class="fb-size-cell">${sizeCellHtml}</td>
                     <td class="actions-cell">
-                        ${!file.is_dir ? `<button class="btn-action btn-primary-inline btn-sm" data-fb-action="download" data-path="${file.path}">Download</button>` : ''}
+                        ${!file.is_dir ? `<button class="btn-action btn-sm" data-fb-action="download" data-path="${file.path}">Download</button>` : ''}
                         <button class="btn-action btn-accent-red btn-sm" data-fb-action="delete" data-path="${file.path}" data-is-dir="${file.is_dir ? '1' : '0'}">Delete</button>
                     </td>
                 `;

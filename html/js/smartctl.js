@@ -185,7 +185,7 @@ function rebuildUI(disks, runningTests) {
 
         if (activeTest) {
             kind = 'active';
-            wantedClass = 'drive-card wiping-card';
+            wantedClass = 'drive-card testing-card';
             cardHtml = `
                 <div class="drive-header" style="justify-content: space-between; width: 100%;">
                     <div style="display: flex; gap: 20px; align-items: center;">
@@ -193,14 +193,14 @@ function rebuildUI(disks, runningTests) {
                             <img src="${imageUrl}" onerror="this.onerror=null; this.src='${fallbackSVG}';" alt="Drive Image" decoding="async">
                         </div>
                         <div class="drive-info">
-                            <h3 style="font-size: 18px; color: var(--accent-blue); margin-bottom: 5px;">${fullName} <span class="badge" style="background: var(--accent-blue); color: white; margin-left: 10px;">${activeTest.test_type} Test in Progress</span></h3>
+                            <h3 style="font-size: 18px; color: var(--primary); margin-bottom: 5px;">${fullName} <span class="badge" style="background: var(--primary); color: white; margin-left: 10px;">${activeTest.test_type} Test in Progress</span></h3>
                             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
                                 <strong>Path:</strong> ${disk.path} | <strong>Size:</strong> ${formatBytes(diskSize)} | <strong>S/N:</strong> ${serial}
                             </p>
                             <div id="progress-${driveName}" style="font-family: monospace; font-size: 14px; color: var(--accent-green); margin-top: 8px;">
                                 ${activeTest.progress}
                             </div>
-                            <div id="log-${driveName}" class="log-output" style="margin-top: 8px;">${activeTest.log}</div>
+                            <div id="log-${driveName}" class="log-box" style="margin-top: 8px;">${activeTest.log}</div>
                         </div>
                     </div>
                     <div style="padding-left: 15px;">

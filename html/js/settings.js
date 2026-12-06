@@ -27,8 +27,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         tzSelect.value = localStorage.getItem('dh_timezone') || 'UTC';
         document.getElementById('btn-save-tz').addEventListener('click', (e) => {
             localStorage.setItem('dh_timezone', tzSelect.value);
-            e.target.innerText = "Saved!";
-            setTimeout(() => e.target.innerText = "Save Timezone", 2000);
+            e.target.innerText = window.translate('saved', 'Saved!');
+            setTimeout(() => { e.target.innerText = window.translate('settings_save_tz', 'Save Timezone'); }, 2000);
         });
     }
 
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             status.innerHTML = `<span style="color: red;">Network error. Check backend logs.</span>`;
         } finally {
             e.target.disabled = false;
-            e.target.innerText = "Trigger Mock Success";
+            e.target.innerText = window.translate('settings_mock_trigger', 'Trigger Mock Success');
         }
     });
 
@@ -226,8 +226,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         localStorage.setItem('dh_comp_addr', iAddr.value);
         localStorage.setItem('dh_comp_phone', iPhone.value);
         saveBrandingToServer();
-        e.target.innerText = "Saved!";
-        setTimeout(() => e.target.innerText = "Save Text Details", 2000);
+        e.target.innerText = window.translate('saved', 'Saved!');
+        setTimeout(() => { e.target.innerText = window.translate('settings_save_branding', 'Save Text Details'); }, 2000);
     });
 
     document.getElementById('logo-form').addEventListener('submit', async (e) => {
@@ -266,15 +266,28 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveBrandingToServer();
         dcTags.forEach(tag => {
             const pill = document.createElement('span');
-            pill.innerHTML = `${tag} <span style="color: var(--accent-red); cursor: pointer; font-weight: bold;" onclick="removeTag('${tag}')">×</span>`;
+            // Tag text is user data; build the nodes instead of interpolating
+            // into innerHTML. The remove control is delegated below.
+            pill.textContent = tag + ' ';
+            const remove = document.createElement('span');
+            remove.style.cssText = 'color: var(--accent-red); cursor: pointer; font-weight: bold;';
+            remove.dataset.action = 'remove-tag';
+            remove.dataset.tag = tag;
+            remove.setAttribute('role', 'button');
+            remove.setAttribute('aria-label', 'Remove tag ' + tag);
+            remove.textContent = '×';
+            pill.appendChild(remove);
             tagContainer.appendChild(pill);
         });
     }
 
-    window.removeTag = function(tag) {
-        dcTags = dcTags.filter(t => t !== tag);
+    // Delegated tag removal (no inline onclick in rendered pills)
+    tagContainer.addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-action="remove-tag"]');
+        if (!rm) return;
+        dcTags = dcTags.filter(t => t !== rm.dataset.tag);
         renderTags();
-    }
+    });
 
     document.getElementById('btn-add-tag').addEventListener('click', () => {
         const val = tagInput.value.trim();
@@ -313,7 +326,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     const row = document.createElement('label');
                     row.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer; font-size:13px;';
                     const checked = selected.includes(zone.id) ? 'checked' : '';
-                    row.innerHTML = `<input type="checkbox" id="${id}" class="setting-checkbox" value="${zone.id}" ${checked}> <span><strong>${zone.name}</strong> <code style="color:var(--text-muted);">${zone.id}</code> — <span style="color:var(--accent-blue);">${zone.temp !== null && zone.temp !== undefined ? zone.temp + '°C' : 'N/A'}</span></span>`;
+                    row.innerHTML = `<input type="checkbox" id="${id}" class="setting-checkbox" value="${zone.id}" ${checked}> <span><strong>${zone.name}</strong> <code style="color:var(--text-muted);">${zone.id}</code> — <span style="color:var(--primary);">${zone.temp !== null && zone.temp !== undefined ? zone.temp + '°C' : 'N/A'}</span></span>`;
                     thermalList.appendChild(row);
                 });
             }
@@ -329,7 +342,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const checked = Array.from(thermalList.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
             const collect = collectToggle.checked;
             btnSaveTemp.disabled = true;
-            btnSaveTemp.innerText = 'Saving...';
+            btnSaveTemp.innerText = window.translate('saving', 'Saving...');
             try {
                 const res = await fetch('/api/settings/temperature', {
                     method: 'POST',
@@ -342,7 +355,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 tempStatus.innerHTML = `<span style="color: red;">Network error.</span>`;
             } finally {
                 btnSaveTemp.disabled = false;
-                btnSaveTemp.innerText = 'Save Temperature Settings';
+                btnSaveTemp.innerText = window.translate('settings_save_temp', 'Save Temperature Settings');
             }
         });
     }
@@ -487,6 +500,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (invManagerStatus) invManagerStatus.innerHTML = '';
     };
 
+    const btnCloseInventoryManager = document.getElementById('btn-close-inventory-manager');
+    if (btnCloseInventoryManager) {
+        btnCloseInventoryManager.addEventListener('click', closeInventoryManager);
+    }
+
     // Delegated row actions: save an inline edit, remove a mapping
     if (invRows) {
         invRows.addEventListener('click', (e) => {
@@ -567,6 +585,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnOpenDriveManager) {
         btnOpenDriveManager.addEventListener('click', openDriveManager);
     }
+    const btnCloseDriveManager = document.getElementById('btn-close-drive-manager');
+    if (btnCloseDriveManager) {
+        btnCloseDriveManager.addEventListener('click', closeDriveManager);
+    }
 });
 
 let selectedPoolImage = null;
@@ -576,6 +598,22 @@ window.openDriveManager = function() {
     loadDriveModels();
     loadPoolImages();
 };
+
+// Delegated row actions for the drive model list (no inline onclick in the
+// rendered rows; the list is re-rendered by loadDriveModels()).
+document.addEventListener('DOMContentLoaded', () => {
+    const modelsList = document.getElementById('drive-models-list');
+    if (!modelsList) return;
+    modelsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'assign-image') {
+            assignSelectedImage(btn.dataset.model, btn);
+        } else if (btn.dataset.action === 'delete-image') {
+            deleteDriveImage(btn.dataset.model, btn);
+        }
+    });
+});
 
 window.closeDriveManager = function() {
     document.getElementById('drive-manager-modal').classList.remove('active');
@@ -617,8 +655,8 @@ async function loadDriveModels() {
                     <span class="drive-item-name">${modelName}</span>
                 </div>
                 <div class="drive-item-actions">
-                    <button class="btn-assign" onclick="assignSelectedImage('${normalizedId}', this)">Assign Selected</button>
-                    <button class="btn-assign btn-delete" onclick="deleteDriveImage('${normalizedId}', this)" title="Remove assigned image">Delete</button>
+                    <button class="btn-assign" data-action="assign-image" data-model="${normalizedId}">Assign Selected</button>
+                    <button class="btn-assign btn-delete" data-action="delete-image" data-model="${normalizedId}" title="Remove assigned image">Delete</button>
                 </div>
             `;
             listDiv.appendChild(item);

@@ -378,6 +378,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!query) {
                 // Restore default states when query is cleared
+                const emptyMsg = document.getElementById('docs-search-empty');
+                if (emptyMsg) emptyMsg.remove();
                 tabContents.forEach(content => {
                     content.style.display = '';
                     content.querySelectorAll('h3, h4, p, li, tr, .checklist-item, .accordion-item').forEach(el => {
@@ -459,6 +461,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     content.classList.remove('active');
                 }
             });
+
+            // Empty state: searching with zero matches previously left the
+            // page blank with no explanation.
+            const existingEmpty = document.getElementById('docs-search-empty');
+            if (existingEmpty) existingEmpty.remove();
+            const anyMatch = Array.from(tabContents).some(c => c.style.display === 'block');
+            if (!anyMatch) {
+                const empty = document.createElement('div');
+                empty.id = 'docs-search-empty';
+                empty.className = 'docs-search-empty';
+                empty.textContent = `No documentation matches "${query}". Try a different term or clear the search to browse all topics.`;
+                const searchBox = document.getElementById('docs-search');
+                if (searchBox && searchBox.parentNode) {
+                    searchBox.parentNode.insertBefore(empty, searchBox.nextSibling);
+                }
+            }
         });
     }
 });

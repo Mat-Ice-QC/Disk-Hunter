@@ -7,9 +7,8 @@
 .log-box { background: rgba(0,0,0,0.6); color: #f1f5f9; font-family: monospace; font-size: 14px; padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); line-height: 1.5; max-height: 70vh; overflow-y: auto; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);}
 
 /* --- Buttons --- */
-.btn-smart { background: linear-gradient(135deg, var(--primary-hover), #1d4ed8); color: white; border: none; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2); }
-.btn-smart:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4); }
-
+/* (.btn-smart moved to style.css: the speed test, history and smart history
+   pages use it without loading this sheet.) */
 .btn-details { background: linear-gradient(135deg, var(--primary), var(--primary-hover)); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.3);}
 .btn-details:hover { transform: translateY(-1px); box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4); }
 

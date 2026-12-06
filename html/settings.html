@@ -28,7 +28,7 @@
                             </div>
                             <div class="setting-row-control">
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="potato-mode-toggle">
+                                    <input type="checkbox" id="potato-mode-toggle" aria-label="Potato PC Mode">
                                     <span class="toggle-slider toggle-slider-warning"></span>
                                 </label>
                             </div>
@@ -48,7 +48,7 @@
                                 <div class="setting-row-desc">Used for stamping audit logs and erasure certificates.</div>
                             </div>
                             <div class="setting-row-control setting-row-control-wide">
-                                <select id="timezone-select" class="settings-select">
+                                <select id="timezone-select" class="settings-select" aria-label="System Timezone">
                                     <option value="UTC">UTC</option>
                                     <option value="America/Toronto">Eastern (US &amp; Canada)</option>
                                     <option value="America/Chicago">Central (US &amp; Canada)</option>
@@ -58,7 +58,7 @@
                                     <option value="Europe/Paris">Central Europe (CET/CEST)</option>
                                     <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
                                 </select>
-                                <button id="btn-save-tz" class="btn-action btn-sm">Save</button>
+                                <button id="btn-save-tz" class="btn-action btn-sm" data-i18n="settings_save_tz">Save Timezone</button>
                             </div>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                             </div>
                             <div class="setting-row-control">
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="protect-root-toggle" checked>
+                                    <input type="checkbox" id="protect-root-toggle" checked aria-label="Protect Root Drive">
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
@@ -87,7 +87,7 @@
                             </div>
                             <div class="setting-row-control">
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="pdf-report-toggle">
+                                    <input type="checkbox" id="pdf-report-toggle" aria-label="Generate Certificate of Erasure">
                                     <span class="toggle-slider"></span>
                                 </label>
                                 <span id="pdf-status" class="setting-status"></span>
@@ -116,7 +116,7 @@
                             </div>
                             <div class="setting-row-control">
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="collect-temperature-toggle" checked>
+                                    <input type="checkbox" id="collect-temperature-toggle" checked aria-label="Collect Temperature Data">
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
@@ -131,7 +131,7 @@
                                     <p class="thermal-loading">Loading sensors...</p>
                                 </div>
                                 <div class="setting-row-actions">
-                                    <button id="btn-save-temperature" class="btn-action btn-sm">Save Temperature</button>
+                                    <button id="btn-save-temperature" class="btn-action btn-sm" data-i18n="settings_save_temp">Save Temperature Settings</button>
                                     <span id="temperature-status" class="setting-status"></span>
                                 </div>
                             </div>
@@ -180,7 +180,7 @@
                                     </label>
                                 </div>
                                 <div class="setting-row-actions">
-                                    <button id="btn-save-branding" class="btn-action btn-sm">Save Details</button>
+                                    <button id="btn-save-branding" class="btn-action btn-sm" data-i18n="settings_save_branding">Save Text Details</button>
                                 </div>
                             </div>
                         </div>
@@ -196,7 +196,7 @@
                                         <div id="no-logo-text" class="no-logo-text">No logo uploaded.</div>
                                     </div>
                                     <form id="logo-form" class="logo-upload-form">
-                                        <input type="file" id="logo-file" class="settings-file-input" accept="image/png, image/jpeg" required>
+                                        <input type="file" id="logo-file" class="settings-file-input" accept="image/png, image/jpeg" aria-label="Logo image file" required>
                                         <button type="submit" class="btn-action btn-sm">Upload</button>
                                     </form>
                                 </div>
@@ -210,7 +210,7 @@
                             </div>
                             <div class="setting-row-control setting-row-control-full">
                                 <div class="tag-input-row">
-                                    <input type="text" id="new-tag-input" class="settings-input" placeholder="Add a datacenter tag...">
+                                    <input type="text" id="new-tag-input" class="settings-input" aria-label="New datacenter tag" placeholder="Add a datacenter tag...">
                                     <button id="btn-add-tag" class="btn-action btn-sm">Add</button>
                                 </div>
                                 <div id="tag-container" class="tag-container"></div>
@@ -231,7 +231,7 @@
                             <div class="setting-row-control">
                                 <button id="btn-export-config" class="btn-action btn-sm">Export</button>
                                 <button id="btn-import-config" class="btn-action btn-sm">Import</button>
-                                <input type="file" id="import-config-file" accept=".json" style="display:none;">
+                                <input type="file" id="import-config-file" accept=".json" aria-label="Import configuration file" style="display:none;">
                             </div>
                         </div>
                     </div>
@@ -292,7 +292,7 @@
                             </div>
                             <div class="setting-row-control">
                                 <label class="toggle-switch">
-                                    <input type="checkbox" id="debug-mode-toggle">
+                                    <input type="checkbox" id="debug-mode-toggle" aria-label="API Debug Console">
                                     <span class="toggle-slider toggle-slider-warning"></span>
                                 </label>
                             </div>
@@ -303,7 +303,7 @@
                                 <div class="setting-row-desc">Simulate a successful wipe to generate a test PDF certificate.</div>
                             </div>
                             <div class="setting-row-control">
-                                <button id="btn-mock-pipeline" class="btn-action btn-sm">Trigger</button>
+                                <button id="btn-mock-pipeline" class="btn-action btn-sm" data-i18n="settings_mock_trigger">Trigger Mock Success</button>
                                 <span id="mock-pipeline-status" class="setting-status"></span>
                             </div>
                         </div>
@@ -316,11 +316,11 @@
     </div>
 
     <!-- Drive Manager Modal -->
-    <div id="drive-manager-modal" class="settings-modal-overlay">
+    <div id="drive-manager-modal" class="settings-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="drive-manager-title">
         <div class="settings-modal-content">
             <div class="settings-modal-header">
-                <h2>Drive Image Manager</h2>
-                <button class="modal-close" onclick="closeDriveManager()">×</button>
+                <h2 id="drive-manager-title">Drive Image Manager</h2>
+                <button class="modal-close" id="btn-close-drive-manager">×</button>
             </div>
             <div class="drive-manager-layout">
                 <div class="drive-list-pane">
@@ -332,7 +332,7 @@
                     <h3 style="margin-top:0; color:var(--text-main);">Image Pool</h3>
                     <div id="dropzone" class="dropzone">
                         <p>Click or drag & drop PNG/JPG files to mass upload</p>
-                        <input type="file" id="mass-upload-input" multiple accept="image/png, image/jpeg" style="display:none;">
+                        <input type="file" id="mass-upload-input" multiple accept="image/png, image/jpeg" aria-label="Mass upload drive images" style="display:none;">
                     </div>
                     <div id="mass-upload-status" style="font-size: 13px; margin-bottom: 10px; text-align: center;"></div>
                     <div id="image-pool-grid" class="image-pool-grid"></div>
@@ -342,11 +342,11 @@
     </div>
 
     <!-- Inventory Manager Modal -->
-    <div id="inventory-manager-modal" class="settings-modal-overlay">
+    <div id="inventory-manager-modal" class="settings-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="inventory-manager-title">
         <div class="settings-modal-content">
             <div class="settings-modal-header">
-                <h2 data-i18n="inv_manager_title">Inventory ID Manager</h2>
-                <button class="modal-close" onclick="closeInventoryManager()">×</button>
+                <h2 id="inventory-manager-title" data-i18n="inv_manager_title">Inventory ID Manager</h2>
+                <button class="modal-close" id="btn-close-inventory-manager">×</button>
             </div>
             <div class="inventory-manager-body">
                 <p class="inv-manager-hint" data-i18n="inv_manager_hint">Edit a serial's Inventory ID inline, add a new mapping, or remove one. Wipes started with an Inventory ID save the mapping automatically.</p>

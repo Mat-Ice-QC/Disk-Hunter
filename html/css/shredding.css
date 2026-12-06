@@ -49,7 +49,10 @@
 .modal-drive-simple-serial { color: var(--text-muted); font-family: monospace; font-size: 12px; }
 .modal-drive-simple-size { color: var(--text-muted); text-align: right; }
 
-.modal-header { color: var(--accent-red); font-weight: bold; }
+/* Danger-red header only on the shred confirm modal itself; smartctl.html
+   and speedtest.html load this sheet and their informational modals must
+   keep the neutral header from style.css. */
+.shred-confirm-modal .modal-header { color: var(--accent-red); font-weight: bold; }
 .modal-drives { max-height: 300px; overflow-y: auto; margin: 15px 0; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
 .modal-drive-item { display: flex; align-items: center; gap: 15px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
 .modal-drive-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
@@ -162,7 +165,8 @@
 .drive-checkbox { width: 22px; height: 22px; cursor: pointer; accent-color: var(--accent-red); }
 
 /* --- Card Content --- */
-.card-header-flex { display: flex; gap: 20px; }
+/* (.card-header-flex was only ever used by data-management.html, which does
+   not load this sheet; the shared definition now lives in style.css.) */
 .card-header-spaced { justify-content: space-between; width: 100%; }
 .drive-image-small { width: 100px; }
 .drive-info h3 { font-size: 18px; margin-bottom: 5px; }
@@ -239,9 +243,9 @@
 }
 
 /* --- Buttons --- */
-.btn-shred { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent-red), #b91c1c); color: white; border: none; border-radius: var(--radius-input); font-weight: bold; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
+.btn-shred { width: 100%; padding: 12px; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; border: none; border-radius: var(--radius-input); font-weight: bold; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
 .btn-shred:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(239, 68, 68, 0.4); }
-.btn-modal-confirm { padding: 10px 20px; background: linear-gradient(135deg, var(--accent-red), #b91c1c); color: white; border: none; border-radius: var(--radius-input); font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
+.btn-modal-confirm { padding: 10px 20px; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; border: none; border-radius: var(--radius-input); font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
 .btn-modal-confirm:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(239, 68, 68, 0.4); }
 
 
@@ -281,7 +285,9 @@
 
 .shred-ui-tab.active {
     color: white;
-    background: linear-gradient(135deg, var(--accent-red), #b91c1c);
+    /* Darkened from (var(--accent-red), #b91c1c) so white text keeps
+       4.83:1 (WCAG AA) instead of 3.76:1. */
+    background: linear-gradient(135deg, #dc2626, #991b1b);
     font-weight: 600;
     box-shadow: 0 2px 6px rgba(239, 68, 68, 0.15);
 }

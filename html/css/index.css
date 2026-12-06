@@ -414,19 +414,19 @@
 }
 
 .part-ext4 {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
 }
 
 .part-ntfs {
-    background: linear-gradient(135deg, #8b5cf6, #5b21b6);
+    background: linear-gradient(135deg, #7c3aed, #5b21b6);
 }
 
 .part-swap {
-    background: linear-gradient(135deg, #f87171, #dc2626);
+    background: linear-gradient(135deg, #dc2626, #991b1b);
 }
 
 .part-btrfs {
-    background: linear-gradient(135deg, #10b981, #047857);
+    background: linear-gradient(135deg, #047857, #065f46);
 }
 
 .part-free {

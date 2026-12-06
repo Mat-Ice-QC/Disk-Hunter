@@ -35,7 +35,7 @@
 }
 .notif-item.unread { border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 0 12px rgba(59,130,246,0.08) inset; }
 .notif-item.severity-success { border-left-color: var(--accent-green, #10b981); }
-.notif-item.severity-warning { border-left-color: var(--accent-yellow, #f59e0b); }
+.notif-item.severity-warning { border-left-color: var(--accent-amber); }
 .notif-item.severity-error { border-left-color: var(--accent-red, #ef4444); }
 .notif-item.severity-info { border-left-color: var(--primary, #3b82f6); }
 
@@ -61,8 +61,4 @@
 .notif-time { font-size: 12px; color: var(--text-muted); }
 .notif-message { font-size: 14px; color: var(--text-main); font-weight: 600; line-height: 1.4; word-break: break-word; }
 .notif-item.consumed .notif-message { font-weight: 400; color: var(--text-muted); }
-
-/* The notifications page only loads style.css + this file, so carry the
-   small-button sizing locally (other pages get .btn-sm from their module
-   stylesheet). */
-.btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 8px; }
+/* (.btn-sm moved to style.css so every page shares one definition.) */

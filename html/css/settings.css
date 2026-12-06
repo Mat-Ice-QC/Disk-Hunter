@@ -99,11 +99,7 @@
 }
 
 /* Small buttons */
-.btn-sm {
-    padding: 6px 14px;
-    font-size: 13px;
-    border-radius: 8px;
-}
+/* (.btn-sm moved to style.css so every page shares one definition.) */
 
 /* Selects and inputs */
 .settings-select {
@@ -214,6 +210,12 @@
 .toggle-switch input:checked + .toggle-slider-warning {
     background: #f59e0b;
     border-color: #f59e0b;
+}
+/* The checkbox input itself is invisible (opacity 0), so the focus ring
+   must land on the visible slider. */
+.toggle-switch input:focus-visible + .toggle-slider {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.4);
+    border-color: var(--primary);
 }
 
 /* Temperature sensor list */

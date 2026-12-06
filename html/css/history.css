@@ -1,10 +1,11 @@
 /* html/css/history.css */
+/* No .history-table th/td overrides here: the shared table baseline in
+   style.css (compact padding, opaque header cells, #60a5fa header text)
+   is the single source for every history table. */
 .history-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: rgba(0,0,0,0.2); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-.history-table th { background: rgba(255,255,255,0.05); padding: 15px; text-align: left; color: var(--primary); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
-.history-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; color: var(--text-main); }
 .history-table tr:hover { background: rgba(255,255,255,0.03); }
 
-.btn-pdf { display: inline-block; background: linear-gradient(135deg, var(--accent-red), #b91c1c); color: white; padding: 6px 16px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: bold; border: none; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2); }
+.btn-pdf { display: inline-block; background: linear-gradient(135deg, #dc2626, #991b1b); color: white; padding: 6px 16px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: bold; border: none; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2); }
 .btn-pdf:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4); }
 
 #loading-message td { text-align: center; color: var(--text-muted); padding: 30px; font-style: italic; }

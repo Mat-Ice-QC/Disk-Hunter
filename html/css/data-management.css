@@ -10,7 +10,7 @@
 /* Separate borders so the sticky header keeps its own bottom border */
 table.file-browser-table { width: 100%; border-collapse: separate; border-spacing: 0; color: var(--text-main); }
 /* Opaque sticky header: no backdrop-filter, rows clip cleanly beneath it */
-table.file-browser-table th { background: var(--bg-panel); position: sticky; top: 0; z-index: 20; color: var(--primary); border-bottom: 1px solid var(--border-subtle); }
+table.file-browser-table th { background: var(--bg-panel); position: sticky; top: 0; z-index: 20; color: #60a5fa; border-bottom: 1px solid var(--border-subtle); }
 table.file-browser-table td { border-bottom: 1px solid var(--border-subtle); }
 table.file-browser-table tbody tr { position: static; transition: background 0.2s; }
 table.file-browser-table tbody tr:hover { background: rgba(255,255,255,0.03); }
@@ -21,11 +21,11 @@ table.file-browser-table tbody tr:hover { background: rgba(255,255,255,0.03); }
 
 /* --- Actions --- */
 .actions-cell { display: flex; gap: 8px; }
-.btn-sm { padding: 6px 12px; font-size: 12px; font-weight: 600; }
+/* (.btn-sm moved to style.css so every page shares one definition.) */
 
 /* --- Root Disk Usage --- */
 .usage-progress { height: 14px; background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 999px; overflow: hidden; }
 .usage-progress-fill { height: 100%; width: 0%; background: var(--accent-green); border-radius: 999px; transition: width 0.5s ease, background 0.3s; }
-.usage-progress-fill.warn { background: var(--accent-yellow, #f0ad4e); }
+.usage-progress-fill.warn { background: var(--accent-amber); }
 .usage-progress-fill.danger { background: var(--accent-red); }
 .usage-label { margin-top: 10px; color: var(--text-muted); font-size: 13px; }

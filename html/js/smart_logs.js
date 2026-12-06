@@ -8,10 +8,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    logContainer.innerHTML = `<p>Fetching logs for <strong>${containerName}</strong>...</p>`;
+    logContainer.innerHTML = `<p>Fetching logs for <strong>${escapeHtml(containerName)}</strong>...</p>`;
 
     fetchLogs(containerName);
 });
+
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
 
 async function fetchLogs(containerName) {
     const logContainer = document.getElementById('log-container');
@@ -20,10 +26,12 @@ async function fetchLogs(containerName) {
         const result = await response.json();
 
         if (result.status === 'success') {
-            const logs = result.logs.replace(/\n/g, '<br>');
-            logContainer.innerHTML = `<pre class="log-output">${logs}</pre>`;
+            // Escape first: the log payload is raw container stdout and must
+            // never be interpolated as HTML. Line breaks become <br> after.
+            const logs = escapeHtml(result.logs).replace(/\n/g, '<br>');
+            logContainer.innerHTML = `<pre class="log-box">${logs}</pre>`;
         } else {
-            logContainer.innerHTML = `<p style="color: red;">Error fetching logs: ${result.message}</p>`;
+            logContainer.innerHTML = `<p style="color: red;">Error fetching logs: ${escapeHtml(result.message)}</p>`;
         }
     } catch (error) {
         console.error('Failed to fetch logs:', error);
